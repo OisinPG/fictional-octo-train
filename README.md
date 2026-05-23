@@ -1,4 +1,4 @@
-# fictional-octo-train
+# Pig Latin Translator
 
 A minimal JavaFX project which translates to and from Pig-Latin.
 
