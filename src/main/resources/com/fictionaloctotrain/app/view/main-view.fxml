@@ -1,0 +1,68 @@
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import java.lang.String?>
+
+<VBox alignment = "TOP_CENTER"
+    prefHeight="600.0"
+    prefWidth="900.0"
+    spacing="18.0"
+    xmlns="http://javafx.com/javafx/21"
+    xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller=
+    "com.fictionaloctotrain.app.controller.MainController">
+    <padding>
+        <Insets top="32.0" right="32.0" bottom="32.0" left="32.0"/>
+    </padding>
+
+    <!-- Big Title here -->
+    <Label styleClass="title" text="Pig Latin Translator"
+    VBox.vgrow="NEVER" />
+
+    <!--Drop-down menu-->
+    <ComboBox fx:id="directionCombo"
+        styleClass = "combo-box"
+        value="English -> Pig"
+        VBox.vgrow="NEVER">
+        <items>
+            <javafx.collections.FXCollections fx:factory=
+            "observableArrayList">
+                <String fx:value="English -> Pig" />
+                <String fx:value="Pig -> English" />
+            </javafx.collections.FXCollections>
+        </items>
+    </ComboBox>
+
+    <!--Original and Translated text areas-->
+    <HBox spacing = "16.0" VBox.vgrow = "ALWAYS">
+        <!--Left: Original-->
+        <VBox spacing = "8.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="subtitle" text = "Original" />
+            <TextArea fx:id="originalText" 
+                styleClass="text-area"
+                promptText="Transcribe your prose here posthaste..."
+                wrapText="true"
+                VBox.vgrow="ALWAYS"
+            />
+        </VBox>
+        <!--Right: Translated-->
+        <VBox spacing = "8.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="subtitle" text = "Translated" />
+            <TextArea fx:id="translatedText"
+                styleClass="text-area"
+                editable="false"
+                promptText="The fruits of your labor shall be displayed here..."
+                wrapText="true"
+                VBox.vgrow="ALWAYS"
+            />
+        </VBox>
+    </HBox>
+</VBox>
