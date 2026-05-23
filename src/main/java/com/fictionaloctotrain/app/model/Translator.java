@@ -1,7 +1,7 @@
 package com.fictionaloctotrain.app.model;
 
-import java.util.Scanner;
 import java.util.Map;
+import java.util.Scanner;
 import java.util.Set;
 
 public class Translator {
@@ -29,8 +29,13 @@ public class Translator {
         CONSONANTCONSONANT,
         VOWEL,  //Can be single- or multi- letter
         CONSONANT, //Denotes single-letter consonants specifically
-        OTHER // Stuff like "!!!!"
+        NOLETTERS, // Stuff like "!!!!"
+        NOTLETTERLETTER // Stuff like "2#@*&(#@Hello" should be "#@*&(#@Hello2ay"
+                        // Only used for English -> Pig
     }
+
+    /** Pair used to pair words with their punctuation */
+    private record Pair(String word, String punctuation) {}
 
     /**
      * Simple helper method, tells you if a character is a vowel (y included)
@@ -51,12 +56,12 @@ public class Translator {
      */
     private static wordType englishWordType(String theWord) {
         if (theWord.length() < 1) { throw new IllegalArgumentException("Trying to get the word type of an empty string"); }
-        if (!theWord.matches(".*[a-zA-Z].*")) { return wordType.OTHER; }
+        if (!theWord.matches(".*[a-zA-Z].*")) { return wordType.NOLETTERS; }
         else if (isVowel(theWord.charAt(0))) { return wordType.VOWEL; } 
         else if (theWord.length() == 1) { return wordType.CONSONANT; }
         else if (isVowel(theWord.charAt(1))) { return wordType.CONSONANTVOWEL; }
         else if (Character.isLetter(theWord.charAt(1))) { return wordType.CONSONANTCONSONANT; }
-        else { return wordType.OTHER; }
+        else { return wordType.NOTLETTERLETTER; }
     }
 
     /**
@@ -68,10 +73,10 @@ public class Translator {
      */
     private static wordType pigWordType(String theWord) {
         if (theWord.length() < 1) { throw new IllegalArgumentException("Trying to get the pig word type of an empty string"); }
-        if (!theWord.matches(".*[a-zA-Z].*")) { return wordType.OTHER; }
-        if (theWord.length() < 3) { return wordType.OTHER; }
+        if (!theWord.matches(".*[a-zA-Z].*")) { return wordType.NOLETTERS; }
+        if (theWord.length() < 3) { return wordType.NOLETTERS; } // Kinda using this like an "invalid"
         if (theWord.toLowerCase().endsWith(VOWEL_SUFFIX)) { return wordType.VOWEL; }
-        if (!theWord.toLowerCase().endsWith(PIG_SUFFIX)) { return wordType.OTHER; }
+        if (!theWord.toLowerCase().endsWith(PIG_SUFFIX)) { return wordType.NOLETTERS; }
         
         String base = theWord.substring(0, theWord.length() - 2);
         
@@ -88,6 +93,30 @@ public class Translator {
 
         return wordType.CONSONANTVOWEL;
     }
+
+    /**
+     * Gracefully removes the punctuation at the end of a word and returns it to you.
+     * Note: It doesn't remove punctuation at the beginning or middle of a word,
+     * they are assumed to be part of the word.
+     * 
+     * 
+     * @param theWord The word we are removing the punctuation from.
+     * @return <theWord without punctuation, the punctuation removed>
+     */
+    private static Pair removePunctuation(String theWord) {
+        if (theWord.length() < 1) { return new Pair(theWord, null); }
+        else if (!theWord.matches(".*[a-zA-Z].*")) { return new Pair(theWord, null); }
+        else if (Character.isLetter( theWord.charAt(theWord.length() - 1) )) { return new Pair(theWord, null); }
+        else { 
+            StringBuilder punc = new StringBuilder();
+            int pointer = theWord.length() - 1;
+            while ( !Character.isLetter(theWord.charAt(pointer)) ) {
+                punc.append(theWord.charAt(pointer));
+                pointer--;
+            }
+            return new Pair( theWord.substring(0, pointer + 1), punc.toString() );
+         }
+    }
     
     /**
      * Translates an English sentence into one of Pig-Latin.
@@ -103,9 +132,12 @@ public class Translator {
         try (Scanner scanner = new Scanner(theSentence)) {
             while (scanner.hasNext()) {
                 String word = scanner.next();
+                Pair punctuation = removePunctuation(word);
+                word = punctuation.word;
                 wordType type = englishWordType(word);
+                
                 switch (type) {
-                    case OTHER:
+                    case NOLETTERS:
                         result.append(word);
                         break;
                     case VOWEL:
@@ -116,7 +148,12 @@ public class Translator {
                         result.append(word)
                             .append(PIG_SUFFIX);
                         break;
-                    case CONSONANTVOWEL: {
+                    case NOTLETTERLETTER:
+                        result.append(word.substring(1, word.length()))
+                            .append(word.charAt(0))
+                            .append(PIG_SUFFIX);
+                        break;
+                        case CONSONANTVOWEL: {
                         char firstLetter = word.charAt(0);
                         String remaining =
                             word.substring(1);
@@ -163,6 +200,10 @@ public class Translator {
                         break;
                     }
                 }
+                if (punctuation.punctuation != null) {
+                    result.append(punctuation.punctuation);
+                }
+                
                 result.append(SPACE);
             }
         } catch (Exception e) {
@@ -178,6 +219,8 @@ public class Translator {
         try (Scanner scanner = new Scanner(theSentence)) {
             while (scanner.hasNext()) {
                 String word = scanner.next();
+                Pair punctuation = removePunctuation(word);
+                word = punctuation.word;
                 wordType type = pigWordType(word);
                 switch (type) {
                     case CONSONANTVOWEL: {
@@ -204,10 +247,14 @@ public class Translator {
                     case CONSONANT:
                         result.append(word.charAt(0));
                         break;
-                    case OTHER:
+                    case NOLETTERS:
                         result.append(word);
                         break;
                 }
+                if (punctuation.punctuation != null) {
+                    result.append(punctuation.punctuation);
+                }
+                
                 result.append(SPACE);
             }
         } catch (Exception e) {
