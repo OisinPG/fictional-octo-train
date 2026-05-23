@@ -1,5 +1,4 @@
 # Pig Latin Translator
-Solo project by Oisin Perkins-Gilbert
 
 A minimal JavaFX project which translates to and from Pig-Latin.
 

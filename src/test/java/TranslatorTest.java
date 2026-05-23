@@ -1,4 +1,4 @@
-package com.fictionaloctotrain.app.model;
+package com.fictionaloctotrain.app;
 
 import com.fictionaloctotrain.app.model.Translator;
 import org.junit.jupiter.api.Test;
