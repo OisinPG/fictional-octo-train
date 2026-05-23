@@ -1,8 +1,7 @@
-package com.fictionaloctotrain.app;
+package com.fictionaloctotrain.app.model;
 
-import com.fictionaloctotrain.app.model.Translator;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 class TranslatorTest {
     // ~~~~~~~~~~~~englishToPig tests~~~~~~~~~~~~~~~
